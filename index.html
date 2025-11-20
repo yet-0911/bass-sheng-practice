@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>低音笙指法練習</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe0b3 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            color: #8b4513;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #a0522d;
+            font-size: 16px;
+        }
+        
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .btn-primary {
+            background: #d97706;
+            color: white;
+        }
+        
+        .btn-primary:active {
+            background: #b45309;
+            transform: scale(0.95);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:active {
+            background: #4b5563;
+            transform: scale(0.95);
+        }
+        
+        .practice-info {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .target-note {
+            text-align: center;
+        }
+        
+        .target-note-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #8b4513;
+            margin-bottom: 5px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .target-note-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .score-display {
+            text-align: center;
+        }
+        
+        .score-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #059669;
+            margin-bottom: 5px;
+        }
+        
+        .score-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .keyboard {
+            background: white;
+            border-radius: 15px;
+            padding: 25px 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .row {
+            margin-bottom: 20px;
+        }
+        
+        .row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .row-label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .row-label span {
+            font-size: 14px;
+            color: #6b7280;
+            width: 60px;
+        }
+        
+        .row-label hr {
+            flex: 1;
+            border: none;
+            height: 1px;
+            background: #e5e7eb;
+        }
+        
+        .keys {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .key {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            font-size: 22px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .key.natural {
+            background: white;
+            color: #1f2937;
+            border: 2px solid #d1d5db;
+        }
+        
+        .key.sharp {
+            background: #1f2937;
+            color: white;
+        }
+        
+        .key:active {
+            transform: scale(0.95);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .key.active {
+            background: #d97706 !important;
+            color: white !important;
+            transform: scale(0.95);
+        }
+        
+        .key.target {
+            background: #fbbf24 !important;
+            color: #78350f !important;
+            box-shadow: 0 0 0 4px #fbbf24;
+            animation: pulse 1s infinite;
+        }
+        
+        .dot-above::before {
+            content: '·';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+        }
+        
+        .dot-below::after {
+            content: '·';
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .key {
+                width: 60px;
+                height: 60px;
+                font-size: 18px;
+            }
+            
+            .keys {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>低音笙指法練習</h1>
+            <p>C 調指法</p>
+        </div>
+        
+        <div class="control-panel">
+            <div class="button-group">
+                <button class="btn btn-primary" id="startBtn" onclick="startPractice()">▶ 開始練習</button>
+                <button class="btn btn-secondary hidden" id="stopBtn" onclick="stopPractice()">↻ 結束練習</button>
+            </div>
+            
+            <div class="practice-info hidden" id="practiceInfo">
+                <div class="target-note">
+                    <div class="target-note-display" id="targetNote"></div>
+                    <div class="target-note-label">請按此音</div>
+                </div>
+                <div class="score-display">
+                    <div class="score-number" id="scoreDisplay">0/0</div>
+                    <div class="score-label">正確率: <span id="accuracy">0</span>%</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="keyboard" id="keyboard"></div>
+        
+        <div class="footer">
+            <p>🔊 可同時按壓多個按鍵演奏和弦</p>
+        </div>
+    </div>
+
+    <script>
+        // 全域變數
+        let audioContext = null;
+        let practiceMode = false;
+        let targetNote = null;
+        let score = 0;
+        let attempts = 0;
+        let activeKeys = new Set();
+        let touchedKeys = new Set(); // 追蹤目前觸控的按鍵
+        let activeOscillators = {}; // 追蹤每個音符的震盪器
+
+        // 按鍵配置
+        const keyLayout = [
+            { 
+                row: 'high', 
+                notes: [
+                    { display: '1', octave: 'high' },
+                    { display: '2', octave: 'high' },
+                    { display: '3', octave: 'high' },
+                    { display: '#4', octave: 'high' },
+                    { display: '#5', octave: 'high' },
+                    { display: '#6', octave: 'high' },
+                    { display: '7', octave: 'high' },
+                    { display: '6', octave: 'high' },
+                    { display: '5', octave: 'high' },
+                    { display: '4', octave: 'high' },
+                    { display: '#2', octave: 'high' },
+                    { display: '#1', octave: 'high' }
+                ],
+                label: '高音' 
+            },
+            { 
+                row: 'mid', 
+                notes: [
+                    { display: '1', octave: 'mid' },
+                    { display: '2', octave: 'mid' },
+                    { display: '3', octave: 'mid' },
+                    { display: '#4', octave: 'mid' },
+                    { display: '#5', octave: 'mid' },
+                    { display: '#6', octave: 'mid' },
+                    { display: '7', octave: 'mid' },
+                    { display: '6', octave: 'mid' },
+                    { display: '5', octave: 'mid' },
+                    { display: '4', octave: 'mid' },
+                    { display: '#2', octave: 'mid' },
+                    { display: '#1', octave: 'mid' }
+                ],
+                label: '中音' 
+            },
+            { 
+                row: 'low', 
+                notes: [
+                    { display: '1', octave: 'low' },
+                    { display: '2', octave: 'low' },
+                    { display: '3', octave: 'low' },
+                    { display: '#4', octave: 'low' },
+                    { display: '#5', octave: 'low' },
+                    { display: '#6', octave: 'low' },
+                    { display: '7', octave: 'low' },
+                    { display: '6', octave: 'low' },
+                    { display: '5', octave: 'low' },
+                    { display: '4', octave: 'low' },
+                    { display: '#2', octave: 'low' },
+                    { display: '#1', octave: 'low' }
+                ],
+                label: '低音' 
+            }
+        ];
+
+        // 初始化
+        function init() {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            renderKeyboard();
+        }
+
+        // 渲染鍵盤
+        function renderKeyboard() {
+            const keyboard = document.getElementById('keyboard');
+            keyboard.innerHTML = '';
+            
+            keyLayout.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'row';
+                
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'row-label';
+                labelDiv.innerHTML = `<span>${row.label}</span><hr>`;
+                rowDiv.appendChild(labelDiv);
+                
+                const keysDiv = document.createElement('div');
+                keysDiv.className = 'keys';
+                
+                row.notes.forEach((note, index) => {
+                    const keyBtn = document.createElement('button');
+                    keyBtn.className = `key ${note.display.includes('#') ? 'sharp' : 'natural'}`;
+                    keyBtn.dataset.note = `${note.display}-${note.octave}`;
+                    
+                    // 在 #6 (index 5) 之後加入額外間距
+                    if (index === 6) {
+                        keyBtn.style.marginLeft = '60px';
+                    }
+                    
+                    const span = document.createElement('span');
+                    span.textContent = note.display;
+                    if (note.octave === 'high') {
+                        span.className = 'dot-above';
+                    } else if (note.octave === 'low') {
+                        span.className = 'dot-below';
+                    }
+                    
+                    keyBtn.appendChild(span);
+                    
+                    // 滑鼠事件
+                    keyBtn.onmousedown = (e) => {
+                        e.preventDefault();
+                        handleKeyDown(note, keyBtn);
+                        handleKeyPress(note, keyBtn);
+                    };
+                    keyBtn.onmouseup = () => handleKeyUp(note, keyBtn);
+                    keyBtn.onmouseleave = () => {
+                        if (activeKeys.has(`${note.display}-${note.octave}`)) {
+                            handleKeyUp(note, keyBtn);
+                        }
+                    };
+                    
+                    // 觸控事件
+                    keyBtn.ontouchstart = (e) => {
+                        e.preventDefault();
+                        const noteKey = `${note.display}-${note.octave}`;
+                        touchedKeys.add(noteKey);
+                        handleKeyDown(note, keyBtn);
+                        handleKeyPress(note, keyBtn);
+                    };
+                    keyBtn.ontouchend = (e) => {
+                        e.preventDefault();
+                        const noteKey = `${note.display}-${note.octave}`;
+                        touchedKeys.delete(noteKey);
+                        handleKeyUp(note, keyBtn);
+                    };
+                    keyBtn.ontouchcancel = (e) => {
+                        e.preventDefault();
+                        const noteKey = `${note.display}-${note.octave}`;
+                        touchedKeys.delete(noteKey);
+                        handleKeyUp(note, keyBtn);
+                    };
+                    
+                    keysDiv.appendChild(keyBtn);
+                });
+                
+                rowDiv.appendChild(keysDiv);
+                keyboard.appendChild(rowDiv);
+            });
+        }
+
+        // 獲取音符頻率
+        function getNoteFrequency(display, octave) {
+            const baseFrequencies = {
+                '1': 261.63, '2': 293.66, '3': 329.63,
+                '#4': 369.99, '#5': 415.30, '#6': 466.16,
+                '7': 493.88, '6': 440.00, '5': 392.00,
+                '4': 349.23, '#2': 311.13, '#1': 277.18
+            };
+
+            let freq = baseFrequencies[display];
+            if (octave === 'high') freq *= 2;
+            if (octave === 'low') freq /= 2;
+            return freq;
+        }
+
+        // 開始播放音符
+        function startNote(note) {
+            if (!audioContext) return;
+            
+            const noteKey = `${note.display}-${note.octave}`;
+            
+            // 如果這個音已經在播放,不重複
+            if (activeOscillators[noteKey]) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = getNoteFrequency(note.display, note.octave);
+            oscillator.type = 'sine';
+            
+            // 淡入效果
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.05);
+            
+            oscillator.start(audioContext.currentTime);
+            
+            // 儲存震盪器和增益節點
+            activeOscillators[noteKey] = { oscillator, gainNode };
+        }
+        
+        // 停止播放音符
+        function stopNote(note) {
+            const noteKey = `${note.display}-${note.octave}`;
+            
+            if (!activeOscillators[noteKey]) return;
+            
+            const { oscillator, gainNode } = activeOscillators[noteKey];
+            
+            // 淡出效果
+            gainNode.gain.setValueAtTime(gainNode.gain.value, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.1);
+            
+            // 0.1秒後停止震盪器
+            oscillator.stop(audioContext.currentTime + 0.1);
+            
+            // 移除參考
+            delete activeOscillators[noteKey];
+        }
+
+        // 處理按鍵按下
+        function handleKeyDown(note, keyElement) {
+            const noteKey = `${note.display}-${note.octave}`;
+            
+            // 如果已經按下,不重複處理
+            if (activeKeys.has(noteKey)) return;
+            
+            activeKeys.add(noteKey);
+            keyElement.classList.add('active');
+            
+            // 開始播放音符
+            startNote(note);
+        }
+
+        // 處理按鍵放開
+        function handleKeyUp(note, keyElement) {
+            const noteKey = `${note.display}-${note.octave}`;
+            
+            activeKeys.delete(noteKey);
+            keyElement.classList.remove('active');
+            
+            // 停止播放音符
+            stopNote(note);
+        }
+
+        // 處理按鍵點擊/觸控(用於練習模式)
+        function handleKeyPress(note, keyElement) {
+            const noteKey = `${note.display}-${note.octave}`;
+            
+            // 練習模式檢查
+            if (practiceMode && targetNote && noteKey === targetNote) {
+                attempts++;
+                score++;
+                setTimeout(() => {
+                    generateNewTarget();
+                }, 500);
+                updateScore();
+            }
+        }
+
+        // 開始練習
+        function startPractice() {
+            practiceMode = true;
+            score = 0;
+            attempts = 0;
+            
+            document.getElementById('startBtn').classList.add('hidden');
+            document.getElementById('stopBtn').classList.remove('hidden');
+            document.getElementById('practiceInfo').classList.remove('hidden');
+            
+            generateNewTarget();
+            updateScore();
+        }
+
+        // 結束練習
+        function stopPractice() {
+            practiceMode = false;
+            targetNote = null;
+            
+            document.getElementById('startBtn').classList.remove('hidden');
+            document.getElementById('stopBtn').classList.add('hidden');
+            document.getElementById('practiceInfo').classList.add('hidden');
+            
+            // 移除目標高亮
+            document.querySelectorAll('.key.target').forEach(key => {
+                key.classList.remove('target');
+            });
+        }
+
+        // 生成新目標
+        function generateNewTarget() {
+            const allNotes = keyLayout.flatMap(row => 
+                row.notes.map(note => `${note.display}-${note.octave}`)
+            );
+            
+            // 移除舊的目標高亮
+            document.querySelectorAll('.key.target').forEach(key => {
+                key.classList.remove('target');
+            });
+            
+            // 生成新目標
+            targetNote = allNotes[Math.floor(Math.random() * allNotes.length)];
+            
+            // 顯示目標
+            const [display, octave] = targetNote.split('-');
+            const targetElement = document.getElementById('targetNote');
+            targetElement.innerHTML = `<span class="${octave === 'high' ? 'dot-above' : octave === 'low' ? 'dot-below' : ''}">${display}</span>`;
+            
+            // 高亮目標按鍵
+            const targetKey = document.querySelector(`[data-note="${targetNote}"]`);
+            if (targetKey) {
+                targetKey.classList.add('target');
+            }
+        }
+
+        // 更新分數
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = `${score}/${attempts}`;
+            const accuracy = attempts > 0 ? Math.round((score / attempts) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy;
+        }
+
+        // 頁面載入時初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
